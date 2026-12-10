@@ -1,4 +1,4 @@
-# Free 15-minute crawler. Runs the whole pipeline (crawl → alerts → prune) inside GitHub Actions
+# Free hourly crawler. Runs the whole pipeline (crawl → alerts → prune) inside GitHub Actions
 # against your hosted Postgres, so it needs no paid scheduler and no long-running server.
 #
 # Setup: GitHub repo → Settings → Secrets and variables → Actions → "New repository secret":
@@ -9,7 +9,7 @@
 #   HEALTHCHECK_URL https://hc-ping.com/…           optional: emails you if crawls stop
 #
 # Timing: GitHub's own schedule is unreliable (it often skips runs for hours), so each run queues
-# the next one itself, 15 minutes after it started. The schedule below is only a safety net that
+# the next one itself, one hour after it started. The schedule below is only a safety net that
 # restarts the chain if it ever breaks. The concurrency group keeps it to one chain.
 # To pause crawling: Actions → crawl → "…" → Disable workflow.
 #
@@ -20,7 +20,7 @@ name: crawl
 on:
   schedule:
     # Safety net only (see "Timing" above); offset from :00, when GitHub is busiest.
-    - cron: "7,22,37,52 * * * *"
+    - cron: "7 * * * *"
   workflow_dispatch: {}
 
 concurrency:
@@ -34,7 +34,7 @@ permissions:
 jobs:
   crawl:
     runs-on: ubuntu-latest
-    timeout-minutes: 30
+    timeout-minutes: 75 # each run waits out the rest of the hour before queuing the next
     env:
       DATABASE_URL: ${{ secrets.DATABASE_URL }}
     steps:
@@ -76,12 +76,12 @@ jobs:
           RESEND_API_KEY: ${{ secrets.RESEND_API_KEY }}
           HEALTHCHECK_URL: ${{ secrets.HEALTHCHECK_URL }}
 
-      # Even when a crawl fails, keep the 15-minute rhythm going.
+      # Even when a crawl fails, keep the hourly rhythm going.
       - name: Queue the next crawl
         if: always() && env.DATABASE_URL != ''
         env:
           GH_TOKEN: ${{ github.token }}
         run: |
-          wait=$(( 900 - ($(date +%s) - STARTED) ))
+          wait=$(( 3600 - ($(date +%s) - STARTED) ))
           if [ "$wait" -gt 0 ]; then sleep "$wait"; fi
           gh workflow run crawl.yml --repo "$GITHUB_REPOSITORY" --ref "$GITHUB_REF_NAME"
