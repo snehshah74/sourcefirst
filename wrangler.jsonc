@@ -8,7 +8,15 @@
   "services": [{ "binding": "WORKER_SELF_REFERENCE", "service": "sourcefirst" }],
   // Hyperdrive proxies the Supabase connection (Workers can't do TLS to Supabase's pooler directly).
   // The config id is not a secret; the database credentials live inside Hyperdrive.
-  "hyperdrive": [{ "binding": "HYPERDRIVE", "id": "08d1ea21987948a9a5bc90742399a80f" }],
+  // localConnectionString is a dummy: wrangler needs one to simulate the binding during the build/deploy
+  // step; it is never used in production.
+  "hyperdrive": [
+    {
+      "binding": "HYPERDRIVE",
+      "id": "08d1ea21987948a9a5bc90742399a80f",
+      "localConnectionString": "postgresql://user:password@localhost:5432/sourcefirst"
+    }
+  ],
   "observability": { "enabled": true },
   // Non-secret settings. Secrets (DATABASE_URL, BETTER_AUTH_SECRET, CRON_SECRET, SMTP_PASS,
   // RESEND_API_KEY, GOOGLE_CLIENT_SECRET) go in with `npx wrangler secret put NAME`.
