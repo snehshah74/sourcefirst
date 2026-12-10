@@ -14,6 +14,10 @@ export type DB = PgDatabase<PgQueryResultHKT, typeof schema>;
 const MIGRATIONS = path.join(process.cwd(), "drizzle");
 const g = globalThis as unknown as { __sfdb?: Promise<DB> };
 
+// Hosted serverless platforms: no writable disk (so no PGlite) and small connection budgets.
+const onWorkers = process.env.DEPLOY_TARGET === "cloudflare";
+const serverless = Boolean(process.env.VERCEL) || onWorkers;
+
 async function connect(): Promise<DB> {
   const url = process.env.DATABASE_URL;
   if (url) {
@@ -24,7 +28,7 @@ async function connect(): Promise<DB> {
     const pool = new Pool({
       connectionString: url,
       // Serverless functions each hold their own pool, so keep it small (free Postgres tiers cap connections).
-      max: Number(process.env.DB_POOL_MAX ?? (process.env.VERCEL ? 2 : 5)),
+      max: Number(process.env.DB_POOL_MAX ?? (onWorkers ? 1 : process.env.VERCEL ? 2 : 5)),
       idleTimeoutMillis: 10_000,
       ssl: local ? undefined : { rejectUnauthorized: false }, // Supabase/Neon require TLS
     });
@@ -43,8 +47,8 @@ async function connect(): Promise<DB> {
     }
     return db as unknown as DB;
   }
-  if (process.env.VERCEL) {
-    throw new Error("DATABASE_URL is not set. Vercel's filesystem is read-only, so production needs a hosted Postgres (e.g. Supabase free tier). See DEPLOY.md.");
+  if (serverless) {
+    throw new Error("DATABASE_URL is not set. The serverless filesystem is read-only, so production needs a hosted Postgres (e.g. Supabase free tier). See DEPLOY.md.");
   }
   const dir = process.env.PGLITE_DIR ?? path.join(process.cwd(), "data", "pg");
   fs.mkdirSync(dir, { recursive: true });
@@ -58,6 +62,9 @@ async function connect(): Promise<DB> {
 }
 
 export function getDb(): Promise<DB> {
+  // Workers forbid reusing I/O objects (sockets) created in one request from another request,
+  // so a module-level pool can't be shared there: each call gets its own single-connection pool.
+  if (onWorkers) return connect();
   if (!g.__sfdb) {
     g.__sfdb = connect().catch((e) => {
       g.__sfdb = undefined;

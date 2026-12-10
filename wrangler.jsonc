@@ -1,0 +1,17 @@
+{
+  "$schema": "node_modules/wrangler/config-schema.json",
+  "name": "sourcefirst",
+  "main": ".open-next/worker.js",
+  "compatibility_date": "2026-09-01",
+  "compatibility_flags": ["nodejs_compat", "global_fetch_strictly_public"],
+  "assets": { "directory": ".open-next/assets", "binding": "ASSETS" },
+  "services": [{ "binding": "WORKER_SELF_REFERENCE", "service": "sourcefirst" }],
+  "observability": { "enabled": true },
+  // Non-secret settings. Secrets (DATABASE_URL, BETTER_AUTH_SECRET, CRON_SECRET, SMTP_PASS,
+  // RESEND_API_KEY, GOOGLE_CLIENT_SECRET) go in with `npx wrangler secret put NAME`.
+  "vars": {
+    "DEPLOY_TARGET": "cloudflare",
+    "SKIP_MIGRATIONS": "1",
+    "DB_POOL_MAX": "1"
+  }
+}
