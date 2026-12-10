@@ -17,6 +17,7 @@ const SKILLS: [string, string, boolean?][] = [
   ["Snowflake", String.raw`Snowflake`, true],
   ["Redshift", String.raw`Redshift`],
   ["Databricks", String.raw`Databricks`],
+  ["DuckDB", String.raw`DuckDB`],
   ["dbt", String.raw`dbt`, true],
   ["Airflow", String.raw`Airflow`],
   ["Spark", String.raw`(?:Apache )?Spark|PySpark`, true],
