@@ -1,3 +1,4 @@
+// Shared types for jobs, companies and the feed. Imported across the app, API routes and scripts.
 /** Jobs a signed-out visitor can see per search before being asked to sign up. */
 export const GUEST_LIMIT = 12;
 
