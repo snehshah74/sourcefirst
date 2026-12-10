@@ -14,7 +14,7 @@ const SKILLS: [string, string, boolean?][] = [
   ["Power BI", String.raw`Power ?BI`],
   ["Looker", String.raw`Looker`, true],
   ["BigQuery", String.raw`Big ?Query`],
-  ["Snowflake", String.raw`Snowflake`, true],
+  ["Snowflake", String.raw`Snowflak`, true],
   ["Redshift", String.raw`Redshift`],
   ["Databricks", String.raw`Databricks`],
   ["dbt", String.raw`dbt`, true],
