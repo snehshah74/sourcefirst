@@ -1,11 +1,11 @@
 /**
  * Built-in scheduler for running the app on a normal server (local dev, a VPS, Docker, Railway…).
- * Crawls every 15 minutes inside the Next.js process. Disabled on Vercel, where Vercel Cron or
- * GitHub Actions call /api/cron/ingest instead. Turn off anywhere with LOCAL_CRON=0.
+ * Crawls every 15 minutes inside the Next.js process. Disabled on Vercel and Cloudflare Workers,
+ * where GitHub Actions (or a Cron Trigger) call /api/cron/ingest instead. Turn off anywhere with LOCAL_CRON=0.
  */
 export async function register() {
   if (process.env.NEXT_RUNTIME !== "nodejs") return;
-  if (process.env.VERCEL || process.env.LOCAL_CRON === "0") return;
+  if (process.env.VERCEL || process.env.DEPLOY_TARGET === "cloudflare" || process.env.LOCAL_CRON === "0") return;
   if (process.env.NEXT_PHASE === "phase-production-build") return;
 
   const g = globalThis as unknown as { __sfCron?: NodeJS.Timeout };
