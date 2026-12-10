@@ -11,9 +11,9 @@
     "db:generate": "drizzle-kit generate",
     "test": "tsx --test tests/*.test.ts",
     "discover": "tsx scripts/discover.ts",
-    "cf:build": "opennextjs-cloudflare build",
-    "cf:preview": "opennextjs-cloudflare build && opennextjs-cloudflare preview",
-    "cf:deploy": "opennextjs-cloudflare build && opennextjs-cloudflare deploy"
+    "cf:build": "CF_BUILD=1 opennextjs-cloudflare build",
+    "cf:preview": "CF_BUILD=1 opennextjs-cloudflare build && opennextjs-cloudflare preview",
+    "cf:deploy": "CF_BUILD=1 opennextjs-cloudflare build && opennextjs-cloudflare deploy"
   },
   "dependencies": {
     "@electric-sql/pglite": "^0.5.16",
