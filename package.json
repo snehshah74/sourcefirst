@@ -9,7 +9,7 @@
     "lint": "eslint",
     "ingest": "tsx --env-file-if-exists=.env.local scripts/ingest.ts",
     "db:generate": "drizzle-kit generate",
-    "test": "tsx --test tests/*.test.ts",
+    "test": "tsx --test tests/integration/*.test.ts",
     "discover": "tsx scripts/discover.ts",
     "cf:build": "CF_BUILD=1 opennextjs-cloudflare build",
     "cf:preview": "CF_BUILD=1 opennextjs-cloudflare build && opennextjs-cloudflare preview",
