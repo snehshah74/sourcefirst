@@ -19,7 +19,18 @@ const onWorkers = process.env.DEPLOY_TARGET === "cloudflare";
 const serverless = Boolean(process.env.VERCEL) || onWorkers;
 
 async function connect(): Promise<DB> {
-  const url = process.env.DATABASE_URL;
+  let url = process.env.DATABASE_URL;
+  let hyperdrive = false;
+  if (onWorkers) {
+    // Workers can't complete TLS to Supabase's pooler (its CA isn't trusted there), so go through
+    // Cloudflare Hyperdrive when a HYPERDRIVE binding exists; it holds the real DATABASE_URL itself.
+    const { getCloudflareContext } = await import("@opennextjs/cloudflare");
+    const hd = (getCloudflareContext().env as { HYPERDRIVE?: { connectionString: string } }).HYPERDRIVE;
+    if (hd?.connectionString) {
+      url = hd.connectionString;
+      hyperdrive = true;
+    }
+  }
   if (url) {
     const { Pool } = await import("pg");
     const { drizzle } = await import("drizzle-orm/node-postgres");
@@ -30,7 +41,7 @@ async function connect(): Promise<DB> {
       // Serverless functions each hold their own pool, so keep it small (free Postgres tiers cap connections).
       max: Number(process.env.DB_POOL_MAX ?? (onWorkers ? 1 : process.env.VERCEL ? 2 : 5)),
       idleTimeoutMillis: 10_000,
-      ssl: local ? undefined : { rejectUnauthorized: false }, // Supabase/Neon require TLS
+      ssl: local || hyperdrive ? undefined : { rejectUnauthorized: false }, // Supabase/Neon require TLS
     });
     if (onWorkers) {
       // drizzle wraps driver errors in "Failed query"; log the real cause so `wrangler tail` shows it.
