@@ -32,6 +32,16 @@ async function connect(): Promise<DB> {
       idleTimeoutMillis: 10_000,
       ssl: local ? undefined : { rejectUnauthorized: false }, // Supabase/Neon require TLS
     });
+    if (onWorkers) {
+      // drizzle wraps driver errors in "Failed query"; log the real cause so `wrangler tail` shows it.
+      const q = pool.query.bind(pool) as (...a: unknown[]) => Promise<unknown>;
+      (pool as unknown as { query: typeof q }).query = (...a: unknown[]) =>
+        q(...a).catch((e: { code?: string; message?: string }) => {
+          console.error("[db] query failed:", e?.code ?? "", e?.message ?? e);
+          throw e;
+        });
+      pool.on("error", (e) => console.error("[db] pool error:", e.message));
+    }
     const db = drizzle(pool, { schema });
     if (process.env.SKIP_MIGRATIONS !== "1") {
       // Two cold starts migrating at once would collide; an advisory lock makes them take turns.
