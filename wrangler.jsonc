@@ -6,6 +6,9 @@
   "compatibility_flags": ["nodejs_compat", "global_fetch_strictly_public"],
   "assets": { "directory": ".open-next/assets", "binding": "ASSETS" },
   "services": [{ "binding": "WORKER_SELF_REFERENCE", "service": "sourcefirst" }],
+  // Hyperdrive proxies the Supabase connection (Workers can't do TLS to Supabase's pooler directly).
+  // The config id is not a secret; the database credentials live inside Hyperdrive.
+  "hyperdrive": [{ "binding": "HYPERDRIVE", "id": "08d1ea21987948a9a5bc90742399a80f" }],
   "observability": { "enabled": true },
   // Non-secret settings. Secrets (DATABASE_URL, BETTER_AUTH_SECRET, CRON_SECRET, SMTP_PASS,
   // RESEND_API_KEY, GOOGLE_CLIENT_SECRET) go in with `npx wrangler secret put NAME`.
